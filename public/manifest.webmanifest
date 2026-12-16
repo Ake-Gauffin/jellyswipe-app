@@ -1,0 +1,15 @@
+{
+  "name": "Jellyswipe",
+  "short_name": "Jellyswipe",
+  "description": "Swipe through movies and shows together – anything you all like is a match.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#16101c",
+  "theme_color": "#16101c",
+  "lang": "en",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

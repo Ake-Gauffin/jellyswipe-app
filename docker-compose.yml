@@ -1,0 +1,22 @@
+services:
+  jellyswipe:
+    build: .
+    # Or use the prebuilt image instead of building (see README):
+    # image: ghcr.io/ake-gauffin/jellyswipe-app:latest
+    container_name: jellyswipe
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8090:8080"   # change 8090 if that port is taken on your host
+    volumes:
+      - jellyswipe-data:/data
+    # If Jellyfin runs in its own Docker network, uncomment the lines below
+    # and set JELLYFIN_URL=http://jellyfin:8096 in .env
+    # networks: [jellyfin_default]
+
+volumes:
+  jellyswipe-data:
+
+# networks:
+#   jellyfin_default:
+#     external: true

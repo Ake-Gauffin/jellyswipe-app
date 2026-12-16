@@ -1,0 +1,11 @@
+{
+  "name": "jellyswipe",
+  "version": "1.0.0",
+  "description": "Tinder-style movie night picker for Jellyfin (+ streaming services via TMDB/JustWatch). Swipe together, match on what you all like.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "keywords": ["jellyfin", "self-hosted", "movie-night", "tinder", "swipe", "tmdb", "pwa"],
+  "license": "MIT"
+}

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Jellyswipe</title>
+  <meta name="theme-color" content="#16101c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jellyswipe">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+
+    <!-- Login -->
+    <section class="view center" id="view-login" hidden>
+      <button class="lang-btn" type="button" data-lang-toggle></button>
+      <div class="brand"><span class="logo"></span><h1>Jellyswipe</h1></div>
+      <p class="lead" id="login-lead" data-i18n>Enter the password to get in.</p>
+      <form id="login-form" class="stack">
+        <input type="password" id="login-pw" placeholder="Password" data-i18n-ph autocomplete="current-password" required>
+        <button class="btn primary" type="submit" data-i18n>Log in</button>
+        <p class="error" id="login-error"></p>
+      </form>
+      <div class="or"><span data-i18n>just looking?</span></div>
+      <button class="btn ghost" id="btn-demo" type="button" data-i18n>Try the demo – no login needed</button>
+    </section>
+
+    <!-- Start -->
+    <section class="view center" id="view-home" hidden>
+      <button class="lang-btn" type="button" data-lang-toggle></button>
+      <div class="brand"><span class="logo"></span><h1>Jellyswipe</h1></div>
+      <p class="lead" data-i18n>Swipe on your own. Anything you all like is a match.</p>
+      <div class="stack">
+        <label class="field">
+          <span data-i18n>Your name</span>
+          <input id="name" maxlength="24" placeholder="e.g. Alex" data-i18n-ph autocomplete="nickname">
+        </label>
+        <button class="btn primary" id="btn-new" data-i18n>Create a room</button>
+        <div class="or"><span data-i18n>or join a room</span></div>
+        <form id="join-form" class="row">
+          <input id="join-code" maxlength="8" placeholder="ROOM CODE" data-i18n-ph autocapitalize="characters" autocomplete="off">
+          <button class="btn" type="submit" data-i18n>Join</button>
+        </form>
+        <p class="error" id="home-error"></p>
+        <button class="btn ghost" id="btn-resume" hidden></button>
+      </div>
+    </section>
+
+    <!-- Create room -->
+    <section class="view scroll" id="view-create" hidden>
+      <header class="bar">
+        <button class="icon-btn" data-back aria-label="Back" data-i18n-aria>←</button>
+        <h2 data-i18n>New room</h2>
+        <span></span>
+      </header>
+      <div class="form">
+        <fieldset>
+          <legend data-i18n>What do you want to watch?</legend>
+          <div class="chips" id="types">
+            <button type="button" class="chip on" data-type="movie" data-i18n>Movies</button>
+            <button type="button" class="chip on" data-type="tv" data-i18n>Series</button>
+          </div>
+        </fieldset>
+
+        <fieldset id="src-jellyfin" hidden>
+          <legend data-i18n>Your server</legend>
+          <label class="toggle">
+            <input type="checkbox" id="use-jellyfin" checked>
+            <span class="track"></span>
+            <span data-i18n>Jellyfin library</span>
+          </label>
+          <label class="toggle" id="hide-watched-row" hidden>
+            <input type="checkbox" id="hide-watched" checked>
+            <span class="track"></span>
+            <span data-i18n>Hide what I've already watched</span>
+          </label>
+        </fieldset>
+
+        <fieldset id="src-stream" hidden>
+          <legend><span data-i18n>Streaming services</span> <small id="region-label"></small></legend>
+          <p class="hint" data-i18n>Pick the services you have. Their titles are added to the deck.</p>
+          <div class="providers" id="providers"><p class="hint" data-i18n>Loading services…</p></div>
+          <button type="button" class="btn ghost small" id="more-providers" hidden data-i18n>Show more services</button>
+        </fieldset>
+
+        <fieldset id="genre-set" hidden>
+          <legend><span data-i18n>Genres</span> <small data-i18n>(optional)</small></legend>
+          <div class="chips small" id="genres"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n>When is it a match?</legend>
+          <div class="seg" id="match-rule">
+            <button type="button" class="on" data-rule="all" data-i18n>Everyone likes it</button>
+            <button type="button" data-rule="two" data-i18n>Any two like it</button>
+          </div>
+        </fieldset>
+
+        <p class="error" id="create-error"></p>
+        <button class="btn primary big" id="btn-create" data-i18n>Create room</button>
+      </div>
+    </section>
+
+    <!-- Swipe -->
+    <section class="view" id="view-swipe" hidden>
+      <header class="bar">
+        <button class="icon-btn" id="btn-leave" aria-label="Leave room" data-i18n-aria>←</button>
+        <button class="room-code" id="btn-share" title="Share room" data-i18n-title>
+          <small data-i18n>Room</small><strong id="room-code"></strong><span class="share-ico">⤴</span>
+        </button>
+        <button class="icon-btn matches-btn" id="btn-matches" aria-label="Matches" data-i18n-aria>
+          ♥<span class="badge" id="match-count" hidden>0</span>
+        </button>
+      </header>
+      <div class="members" id="members"></div>
+      <div class="deck" id="deck">
+        <div class="empty" id="deck-empty" hidden>
+          <div class="empty-ico">🍿</div>
+          <h3 data-i18n>Out of cards!</h3>
+          <p data-i18n>You've gone through the whole deck.</p>
+          <button class="btn primary" id="btn-empty-matches" data-i18n>Show matches</button>
+        </div>
+        <div class="loading" id="deck-loading"><div class="spinner"></div><p data-i18n>Fetching titles…</p></div>
+      </div>
+      <div class="controls">
+        <button class="ctl small" id="btn-undo" aria-label="Undo" data-i18n-aria disabled>↺</button>
+        <button class="ctl nope" id="btn-nope" aria-label="Nope" data-i18n-aria>✕</button>
+        <button class="ctl like" id="btn-like" aria-label="Like" data-i18n-aria>♥</button>
+        <button class="ctl small" id="btn-info" aria-label="More info" data-i18n-aria>i</button>
+      </div>
+    </section>
+
+    <!-- Matches -->
+    <section class="view scroll" id="view-matches" hidden>
+      <header class="bar">
+        <button class="icon-btn" id="btn-matches-back" aria-label="Back" data-i18n-aria>←</button>
+        <h2 data-i18n>Your matches</h2>
+        <span></span>
+      </header>
+      <ul class="match-list" id="match-list"></ul>
+      <p class="empty-text" id="no-matches" data-i18n>No matches yet. Keep swiping!</p>
+      <footer class="attrib" data-i18n-html>
+        Streaming data from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>
+        via <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>.
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </footer>
+    </section>
+  </main>
+
+  <!-- Match popup -->
+  <div class="overlay" id="match-overlay" hidden>
+    <div class="match-card">
+      <p class="kicker" data-i18n>It's a</p>
+      <h2 class="match-title" data-i18n>match!</h2>
+      <div class="match-poster" id="mo-poster"></div>
+      <h3 id="mo-title"></h3>
+      <p class="muted" id="mo-by"></p>
+      <div class="mo-sources" id="mo-sources"></div>
+      <button class="btn ghost" id="mo-close" data-i18n>Keep swiping</button>
+    </div>
+  </div>
+
+  <div class="demo-bar" id="demo-bar" hidden>
+    <span><b>Demo</b> · <span data-i18n>Robin swipes along with you</span></span>
+    <button id="demo-exit" type="button" data-i18n>Exit</button>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
